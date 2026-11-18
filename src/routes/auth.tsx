@@ -31,7 +31,18 @@ function AuthPage() {
   const [who, setWho] = useState<"customer" | "employee">("customer");
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { supabase.auth.getUser().then(({ data }) => { if (data.user) nav({ to: "/" }); }); }, [nav]);
+  useEffect(() => {
+    supabase.auth.getUser().then(async ({ data }) => {
+      if (!data.user) return;
+      const intent = sessionStorage.getItem("authWho");
+      sessionStorage.removeItem("authWho");
+      if (intent === "employee") {
+        const { data: ok } = await supabase.rpc("has_role", { _user_id: data.user.id, _role: "dispatcher" });
+        if (!ok) { await supabase.auth.signOut(); setMsg(t("notEmployee")); return; }
+        nav({ to: "/dispatch" });
+      } else nav({ to: "/" });
+    });
+  }, [nav, t]);
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault(); setMsg(null);
@@ -58,6 +69,7 @@ function AuthPage() {
     }
   };
   const social = async (p: "google" | "lovable") => {
+    if (who === "employee") sessionStorage.setItem("authWho", "employee");
     const res = await lovable.auth.signInWithOAuth(p, { redirect_uri: window.location.origin });
     if (res.error) setMsg(res.error.message);
   };
@@ -78,14 +90,11 @@ function AuthPage() {
       <main className="px-5 py-6">
         <h1 className="font-display text-2xl font-bold">{mode === "in" ? t("signIn") : t("createAccount")}</h1>
         <p className="text-sm text-muted-foreground">{t(who === "employee" ? "employeeSub" : "authSub")}</p>
-        {who === "customer" && (<>
         <div className="mt-6 space-y-2">
           <button onClick={() => social("google")} className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-google-border bg-google py-3 text-sm font-medium text-google-foreground"><GoogleG />{t("withGoogle")}</button>
           <button onClick={() => social("lovable")} className="flex w-full items-center justify-center gap-2.5 rounded-xl border bg-card py-3 text-sm font-medium"><LovableMark className="h-[18px] w-[18px]" />{t("withLovable")}</button>
         </div>
         <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />{t("or")}<span className="h-px flex-1 bg-border" /></div>
-        </>)}
-        {who === "employee" && <div className="mt-6" />}
         <form onSubmit={submit} className="space-y-3">
           {mode === "up" && (<>
             <label className="block text-sm font-medium">{t("company")}<input name="company" maxLength={120} className={input} /></label>
