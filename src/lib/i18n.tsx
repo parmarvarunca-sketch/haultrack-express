@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 
 export type Lang = "en" | "fr";
 const en = {
+  asCustomer: "Customer", asEmployee: "Employee", employeeSub: "Staff sign-in for dispatch. Accounts are created by the office.", notEmployee: "This account doesn't have employee access.",
   signIn: "Sign in", createAccount: "Create account", authSub: "Customer portal for bookings, tracking and documents.",
   withGoogle: "Continue with Google", withLovable: "Continue with Lovable", or: "or", password: "Password (8+ characters)",
   company: "Company name", contactName: "Contact name", noAccount: "New customer? Create an account", haveAccount: "Already have an account? Sign in",
@@ -32,6 +33,7 @@ const en = {
 } as const;
 export type Key = keyof typeof en;
 const fr: Record<Key, string> = {
+  asCustomer: "Client", asEmployee: "Employé", employeeSub: "Connexion du personnel pour la répartition. Les comptes sont créés par le bureau.", notEmployee: "Ce compte n'a pas d'accès employé.",
   signIn: "Se connecter", createAccount: "Créer un compte", authSub: "Portail client pour réservations, suivi et documents.",
   withGoogle: "Continuer avec Google", withLovable: "Continuer avec Lovable", or: "ou", password: "Mot de passe (8 caractères et +)",
   company: "Nom de l'entreprise", contactName: "Personne-ressource", noAccount: "Nouveau client? Créer un compte", haveAccount: "Déjà un compte? Se connecter",

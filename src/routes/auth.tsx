@@ -28,6 +28,7 @@ function AuthPage() {
   const { t } = useI18n();
   const nav = useNavigate();
   const [mode, setMode] = useState<"in" | "up">("in");
+  const [who, setWho] = useState<"customer" | "employee">("customer");
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => { supabase.auth.getUser().then(({ data }) => { if (data.user) nav({ to: "/" }); }); }, [nav]);
@@ -39,9 +40,14 @@ function AuthPage() {
     if (!r.success) { setMsg(t("authInvalid")); return; }
     setBusy(true);
     if (mode === "in") {
-      const { error } = await supabase.auth.signInWithPassword(r.data);
+      const { data, error } = await supabase.auth.signInWithPassword(r.data);
       setBusy(false);
-      if (error) setMsg(error.message); else nav({ to: "/" });
+      if (error || !data.user) { setMsg(error?.message ?? t("authInvalid")); return; }
+      if (who === "employee") {
+        const { data: ok } = await supabase.rpc("has_role", { _user_id: data.user.id, _role: "dispatcher" });
+        if (!ok) { await supabase.auth.signOut(); setMsg(t("notEmployee")); return; }
+        nav({ to: "/dispatch" });
+      } else nav({ to: "/" });
     } else {
       const { error } = await supabase.auth.signUp({ ...r.data, options: {
         emailRedirectTo: window.location.origin,
@@ -59,14 +65,27 @@ function AuthPage() {
   return (
     <div className="mx-auto min-h-screen max-w-md bg-background">
       <header className="flex items-center justify-between bg-primary px-5 py-4 text-primary-foreground"><Brand /><LangToggle /></header>
-      <main className="px-5 py-8">
+      <div className="px-5 pt-5">
+        <div role="tablist" className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
+          {(["customer", "employee"] as const).map((w) => (
+            <button key={w} role="tab" aria-selected={who === w} onClick={() => { setWho(w); setMode("in"); setMsg(null); }}
+              className={`rounded-lg py-2 text-sm font-semibold ${who === w ? "bg-card shadow-card" : "text-muted-foreground"}`}>
+              {t(w === "customer" ? "asCustomer" : "asEmployee")}
+            </button>
+          ))}
+        </div>
+      </div>
+      <main className="px-5 py-6">
         <h1 className="font-display text-2xl font-bold">{mode === "in" ? t("signIn") : t("createAccount")}</h1>
-        <p className="text-sm text-muted-foreground">{t("authSub")}</p>
+        <p className="text-sm text-muted-foreground">{t(who === "employee" ? "employeeSub" : "authSub")}</p>
+        {who === "customer" && (<>
         <div className="mt-6 space-y-2">
           <button onClick={() => social("google")} className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-google-border bg-google py-3 text-sm font-medium text-google-foreground"><GoogleG />{t("withGoogle")}</button>
           <button onClick={() => social("lovable")} className="flex w-full items-center justify-center gap-2.5 rounded-xl border bg-card py-3 text-sm font-medium"><LovableMark className="h-[18px] w-[18px]" />{t("withLovable")}</button>
         </div>
         <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />{t("or")}<span className="h-px flex-1 bg-border" /></div>
+        </>)}
+        {who === "employee" && <div className="mt-6" />}
         <form onSubmit={submit} className="space-y-3">
           {mode === "up" && (<>
             <label className="block text-sm font-medium">{t("company")}<input name="company" maxLength={120} className={input} /></label>
@@ -77,9 +96,9 @@ function AuthPage() {
           {msg && <p className="text-sm text-muted-foreground">{msg}</p>}
           <button disabled={busy} className="w-full rounded-xl bg-primary py-3.5 font-semibold text-primary-foreground disabled:opacity-60">{mode === "in" ? t("signIn") : t("createAccount")}</button>
         </form>
-        <button onClick={() => { setMode(mode === "in" ? "up" : "in"); setMsg(null); }} className="mt-4 w-full text-center text-sm font-semibold text-primary">
+        {who === "customer" && <button onClick={() => { setMode(mode === "in" ? "up" : "in"); setMsg(null); }} className="mt-4 w-full text-center text-sm font-semibold text-primary">
           {mode === "in" ? t("noAccount") : t("haveAccount")}
-        </button>
+        </button>}
       </main>
     </div>
   );
