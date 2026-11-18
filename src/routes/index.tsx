@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { MapPin, Calendar, ArrowRight } from "lucide-react";
+import { MapPin, Calendar, ArrowRight, ChevronRight } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useI18n } from "@/lib/i18n";
-import { activeShipments, scheduledPickups } from "@/lib/data";
+import { shipments, scheduledPickups, MILESTONES, fmtEta } from "@/lib/data";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
@@ -25,16 +25,18 @@ function Dashboard() {
       </div>
       <h2 className="mt-7 mb-3 font-display text-lg font-bold">{t("active")}</h2>
       <div className="space-y-3">
-        {activeShipments.map((s) => (
-          <div key={s.id} className="rounded-xl border bg-card p-4 shadow-card">
+        {shipments.map((s) => (
+          <Link key={s.id} to="/shipment/$id" params={{ id: s.id }} className="block rounded-xl border bg-card p-4 shadow-card">
             <div className="flex justify-between text-xs">
               <span className="font-mono font-semibold">{s.id}</span>
-              <span className="rounded-full bg-accent/20 px-2 py-0.5 font-semibold text-accent-foreground">{t("inTransit")}</span>
+              <span className="rounded-full bg-accent/20 px-2 py-0.5 font-semibold text-accent-foreground">{t(MILESTONES[s.status] ?? "confirmed")}</span>
             </div>
             <p className="mt-2 flex items-center gap-2 font-semibold">{s.from} <ArrowRight className="h-4 w-4" /> {s.to}</p>
-            <div className="mt-3 h-2 rounded-full bg-muted"><div className="h-2 rounded-full bg-accent" style={{ width: `${s.progress}%` }} /></div>
-            <p className="mt-2 text-xs text-muted-foreground">{t("eta")}: {s.eta}</p>
-          </div>
+            <div className="mt-3 flex gap-1">
+              {MILESTONES.map((m, i) => <span key={m} className={`h-1.5 flex-1 rounded-full ${i <= s.status ? "bg-accent" : "bg-muted"}`} />)}
+            </div>
+            <p className="mt-2 flex items-center justify-between text-xs text-muted-foreground">{t("eta")}: {fmtEta(s.etaMin)} <ChevronRight className="h-4 w-4" /></p>
+          </Link>
         ))}
       </div>
       <h2 className="mt-7 mb-3 font-display text-lg font-bold">{t("scheduled")}</h2>

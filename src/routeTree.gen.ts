@@ -12,7 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as BookRouteImport } from './routes/book'
+import { Route as DispatchRouteImport } from './routes/dispatch'
 import { Route as HistoryRouteImport } from './routes/history'
+import { Route as ShipmentIdRouteImport } from './routes/shipment.$id'
+import { Route as TrackTokenRouteImport } from './routes/track.$token'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -29,9 +32,24 @@ const BookRoute = BookRouteImport.update({
   path: '/book',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DispatchRoute = DispatchRouteImport.update({
+  id: '/dispatch',
+  path: '/dispatch',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HistoryRoute = HistoryRouteImport.update({
   id: '/history',
   path: '/history',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShipmentIdRoute = ShipmentIdRouteImport.update({
+  id: '/shipment/$id',
+  path: '/shipment/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrackTokenRoute = TrackTokenRouteImport.update({
+  id: '/track/$token',
+  path: '/track/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -39,34 +57,68 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/book': typeof BookRoute
+  '/dispatch': typeof DispatchRoute
   '/history': typeof HistoryRoute
+  '/shipment/$id': typeof ShipmentIdRoute
+  '/track/$token': typeof TrackTokenRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/book': typeof BookRoute
+  '/dispatch': typeof DispatchRoute
   '/history': typeof HistoryRoute
+  '/shipment/$id': typeof ShipmentIdRoute
+  '/track/$token': typeof TrackTokenRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/book': typeof BookRoute
+  '/dispatch': typeof DispatchRoute
   '/history': typeof HistoryRoute
+  '/shipment/$id': typeof ShipmentIdRoute
+  '/track/$token': typeof TrackTokenRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/account' | '/book' | '/history'
+  fullPaths:
+    | '/'
+    | '/account'
+    | '/book'
+    | '/dispatch'
+    | '/history'
+    | '/shipment/$id'
+    | '/track/$token'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/account' | '/book' | '/history'
-  id: '__root__' | '/' | '/account' | '/book' | '/history'
+  to:
+    | '/'
+    | '/account'
+    | '/book'
+    | '/dispatch'
+    | '/history'
+    | '/shipment/$id'
+    | '/track/$token'
+  id:
+    | '__root__'
+    | '/'
+    | '/account'
+    | '/book'
+    | '/dispatch'
+    | '/history'
+    | '/shipment/$id'
+    | '/track/$token'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccountRoute: typeof AccountRoute
   BookRoute: typeof BookRoute
+  DispatchRoute: typeof DispatchRoute
   HistoryRoute: typeof HistoryRoute
+  ShipmentIdRoute: typeof ShipmentIdRoute
+  TrackTokenRoute: typeof TrackTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -92,11 +144,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dispatch': {
+      id: '/dispatch'
+      path: '/dispatch'
+      fullPath: '/dispatch'
+      preLoaderRoute: typeof DispatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/history': {
       id: '/history'
       path: '/history'
       fullPath: '/history'
       preLoaderRoute: typeof HistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shipment/$id': {
+      id: '/shipment/$id'
+      path: '/shipment/$id'
+      fullPath: '/shipment/$id'
+      preLoaderRoute: typeof ShipmentIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/track/$token': {
+      id: '/track/$token'
+      path: '/track/$token'
+      fullPath: '/track/$token'
+      preLoaderRoute: typeof TrackTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -106,7 +179,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountRoute: AccountRoute,
   BookRoute: BookRoute,
+  DispatchRoute: DispatchRoute,
   HistoryRoute: HistoryRoute,
+  ShipmentIdRoute: ShipmentIdRoute,
+  TrackTokenRoute: TrackTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
