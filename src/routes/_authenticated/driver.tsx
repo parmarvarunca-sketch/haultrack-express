@@ -104,9 +104,48 @@ function RouteTab() {
     load();
   };
   const navUrl = (a: string) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(a)}&travelmode=driving`;
+  const open = jobs.filter((j) => j.job_status !== "delivered");
+  const stops = open.flatMap((j) => {
+    const toPick = ["assigned", "started", "at_pickup"].includes(j.job_status);
+    return toPick ? [{ a: j.origin, k: "P", ref: j.ref, time: j.window_from }, { a: j.destination, k: "D", ref: j.ref, time: null }] : [{ a: j.destination, k: "D", ref: j.ref, time: null }];
+  });
+  const fullRoute = stops.length
+    ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(stops[stops.length - 1]!.a)}&waypoints=${stops.slice(0, -1).map((s) => encodeURIComponent(s.a)).join("|")}&travelmode=driving`
+    : "";
+  const fr = lang === "fr";
   return (
     <div className="space-y-4">
       <h1 className="font-display text-2xl font-bold">{x.route}</h1>
+      {jobs.length > 0 && (
+        <div className="grid grid-cols-3 gap-2 text-center">
+          {[[jobs.length, fr ? "Chargements" : "Loads"], [stops.length, fr ? "Arrêts restants" : "Stops left"], [jobs.length - open.length, fr ? "Livrés" : "Delivered"]].map(([n, l]) => (
+            <div key={l as string} className="rounded-xl border bg-card p-3"><p className="font-display text-2xl font-bold">{n}</p><p className="text-xs text-muted-foreground">{l}</p></div>
+          ))}
+        </div>
+      )}
+      {stops.length > 0 && (
+        <section className="rounded-2xl border bg-card p-4 shadow-card">
+          <h2 className="font-display text-lg font-bold">{fr ? "Arrêts dans l'ordre" : "Stops in order"}</h2>
+          <ol className="mt-3 space-y-0">
+            {stops.map((s, i) => (
+              <li key={i} className="flex gap-3">
+                <div className="flex flex-col items-center">
+                  <span className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold ${s.k === "P" ? "bg-primary text-primary-foreground" : "bg-accent text-accent-foreground"}`}>{i + 1}</span>
+                  {i < stops.length - 1 && <span className="w-0.5 flex-1 bg-border" />}
+                </div>
+                <div className="pb-4">
+                  <p className="text-xs text-muted-foreground">{s.k === "P" ? x.pickup : x.drop} · {s.ref}{s.time ? ` · ${s.time}` : ""}</p>
+                  <p className="text-sm font-semibold">{s.a}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <a href={fullRoute} target="_blank" rel="noreferrer"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-4 text-lg font-bold text-primary-foreground">
+            <RouteIcon className="h-6 w-6" />{fr ? "Naviguer le trajet complet" : "Navigate full route"}
+          </a>
+        </section>
+      )}
       {jobs.length === 0 && <p className="text-sm text-muted-foreground">{x.none}</p>}
       {jobs.map((j, idx) => {
         const delivered = j.job_status === "delivered";
@@ -123,6 +162,11 @@ function RouteTab() {
             <p className="font-semibold">{j.destination}</p>
             <p className="mt-1 text-xs text-muted-foreground">{j.pickup_date} {j.window_from ?? ""}–{j.window_to ?? ""}</p>
             {j.dock_notes && <p className="mt-1 text-xs">{j.dock_notes}</p>}
+            <div className="mt-3 flex gap-1">
+              {STEPS.slice(1).map((st, si) => (
+                <span key={st} className={`h-2 flex-1 rounded-full ${STEPS.indexOf(j.job_status as (typeof STEPS)[number]) > si ? "bg-success" : "bg-muted"}`} />
+              ))}
+            </div>
             {!delivered && (
               <div className="mt-4 space-y-3">
                 <a href={navUrl(target)} target="_blank" rel="noreferrer"

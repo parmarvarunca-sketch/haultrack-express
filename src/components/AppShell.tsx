@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Home, PackagePlus, FileText, User, Truck, LogOut } from "lucide-react";
+import { Home, PackagePlus, FileText, User, Truck, LogOut, ChevronDown } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
@@ -76,11 +76,14 @@ export function ViewSwitch() {
   ].filter((o) => o.show);
   const current = path.startsWith("/dispatch") ? "/dispatch" : path.startsWith("/driver") ? "/driver" : "/";
   return (
+    <label className="relative flex items-center">
     <select aria-label={fr ? "Changer de profil" : "Switch profile"} value={current}
       onChange={(e) => nav({ to: e.target.value as "/" | "/dispatch" | "/driver" })}
-      className="rounded-full bg-accent px-2 py-1 text-xs font-semibold text-accent-foreground">
+      className="appearance-none rounded-full bg-accent py-1.5 pl-3 pr-7 text-xs font-bold text-accent-foreground">
       {opts.map((o) => <option key={o.to} value={o.to}>{o.label}</option>)}
     </select>
+    <ChevronDown className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-accent-foreground" />
+    </label>
   );
 }
 
