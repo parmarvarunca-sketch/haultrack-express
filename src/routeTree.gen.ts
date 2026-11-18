@@ -15,6 +15,7 @@ import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedBookRouteImport } from './routes/_authenticated/book'
 import { Route as AuthenticatedDispatchRouteImport } from './routes/_authenticated/dispatch'
+import { Route as AuthenticatedDriverRouteImport } from './routes/_authenticated/driver'
 import { Route as AuthenticatedHistoryRouteImport } from './routes/_authenticated/history'
 import { Route as TrackTokenRouteImport } from './routes/track.$token'
 import { Route as AuthenticatedShipmentIdRouteImport } from './routes/_authenticated/shipment.$id'
@@ -48,6 +49,11 @@ const AuthenticatedDispatchRoute = AuthenticatedDispatchRouteImport.update({
   path: '/dispatch',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedDriverRoute = AuthenticatedDriverRouteImport.update({
+  id: '/driver',
+  path: '/driver',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedHistoryRoute = AuthenticatedHistoryRouteImport.update({
   id: '/history',
   path: '/history',
@@ -70,6 +76,7 @@ export interface FileRoutesByFullPath {
   '/account': typeof AuthenticatedAccountRoute
   '/book': typeof AuthenticatedBookRoute
   '/dispatch': typeof AuthenticatedDispatchRoute
+  '/driver': typeof AuthenticatedDriverRoute
   '/history': typeof AuthenticatedHistoryRoute
   '/track/$token': typeof TrackTokenRoute
   '/shipment/$id': typeof AuthenticatedShipmentIdRoute
@@ -79,6 +86,7 @@ export interface FileRoutesByTo {
   '/account': typeof AuthenticatedAccountRoute
   '/book': typeof AuthenticatedBookRoute
   '/dispatch': typeof AuthenticatedDispatchRoute
+  '/driver': typeof AuthenticatedDriverRoute
   '/history': typeof AuthenticatedHistoryRoute
   '/track/$token': typeof TrackTokenRoute
   '/': typeof AuthenticatedIndexRoute
@@ -91,6 +99,7 @@ export interface FileRoutesById {
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/book': typeof AuthenticatedBookRoute
   '/_authenticated/dispatch': typeof AuthenticatedDispatchRoute
+  '/_authenticated/driver': typeof AuthenticatedDriverRoute
   '/_authenticated/history': typeof AuthenticatedHistoryRoute
   '/track/$token': typeof TrackTokenRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
@@ -104,6 +113,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/book'
     | '/dispatch'
+    | '/driver'
     | '/history'
     | '/track/$token'
     | '/shipment/$id'
@@ -113,6 +123,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/book'
     | '/dispatch'
+    | '/driver'
     | '/history'
     | '/track/$token'
     | '/'
@@ -124,6 +135,7 @@ export interface FileRouteTypes {
     | '/_authenticated/account'
     | '/_authenticated/book'
     | '/_authenticated/dispatch'
+    | '/_authenticated/driver'
     | '/_authenticated/history'
     | '/track/$token'
     | '/_authenticated/'
@@ -180,6 +192,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDispatchRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/driver': {
+      id: '/_authenticated/driver'
+      path: '/driver'
+      fullPath: '/driver'
+      preLoaderRoute: typeof AuthenticatedDriverRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/history': {
       id: '/_authenticated/history'
       path: '/history'
@@ -208,6 +227,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
   AuthenticatedBookRoute: typeof AuthenticatedBookRoute
   AuthenticatedDispatchRoute: typeof AuthenticatedDispatchRoute
+  AuthenticatedDriverRoute: typeof AuthenticatedDriverRoute
   AuthenticatedHistoryRoute: typeof AuthenticatedHistoryRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedShipmentIdRoute: typeof AuthenticatedShipmentIdRoute
@@ -217,6 +237,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAccountRoute: AuthenticatedAccountRoute,
   AuthenticatedBookRoute: AuthenticatedBookRoute,
   AuthenticatedDispatchRoute: AuthenticatedDispatchRoute,
+  AuthenticatedDriverRoute: AuthenticatedDriverRoute,
   AuthenticatedHistoryRoute: AuthenticatedHistoryRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedShipmentIdRoute: AuthenticatedShipmentIdRoute,

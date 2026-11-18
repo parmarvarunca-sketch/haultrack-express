@@ -14,6 +14,66 @@ export type Database = {
   }
   public: {
     Tables: {
+      circle_checks: {
+        Row: {
+          created_at: string
+          defect_level: string | null
+          driver_id: string
+          id: string
+          notes: string | null
+          passed: boolean
+          photo_path: string | null
+          truck: string
+        }
+        Insert: {
+          created_at?: string
+          defect_level?: string | null
+          driver_id: string
+          id?: string
+          notes?: string | null
+          passed: boolean
+          photo_path?: string | null
+          truck: string
+        }
+        Update: {
+          created_at?: string
+          defect_level?: string | null
+          driver_id?: string
+          id?: string
+          notes?: string | null
+          passed?: boolean
+          photo_path?: string | null
+          truck?: string
+        }
+        Relationships: []
+      }
+      expenses: {
+        Row: {
+          created_at: string
+          driver_id: string
+          id: string
+          kind: string
+          photo_path: string
+          truck: string
+        }
+        Insert: {
+          created_at?: string
+          driver_id: string
+          id?: string
+          kind?: string
+          photo_path: string
+          truck: string
+        }
+        Update: {
+          created_at?: string
+          driver_id?: string
+          id?: string
+          kind?: string
+          photo_path?: string
+          truck?: string
+        }
+        Relationships: []
+      }
       facilities: {
         Row: {
           address: string
@@ -50,16 +110,22 @@ export type Database = {
       load_requests: {
         Row: {
           approved_at: string | null
+          bol_path: string | null
           created_at: string
+          delivered_at: string | null
           destination: string
           dock_notes: string | null
+          driver_id: string | null
           freight_type: string
           id: string
+          job_status: string
           origin: string
           pickup_date: string
           ref: string
           request_type: string
+          signature_path: string | null
           status: string
+          truck: string | null
           user_id: string
           weight_lbs: number | null
           window_from: string | null
@@ -67,16 +133,22 @@ export type Database = {
         }
         Insert: {
           approved_at?: string | null
+          bol_path?: string | null
           created_at?: string
+          delivered_at?: string | null
           destination: string
           dock_notes?: string | null
+          driver_id?: string | null
           freight_type: string
           id?: string
+          job_status?: string
           origin: string
           pickup_date: string
           ref?: string
           request_type: string
+          signature_path?: string | null
           status?: string
+          truck?: string | null
           user_id: string
           weight_lbs?: number | null
           window_from?: string | null
@@ -84,16 +156,22 @@ export type Database = {
         }
         Update: {
           approved_at?: string | null
+          bol_path?: string | null
           created_at?: string
+          delivered_at?: string | null
           destination?: string
           dock_notes?: string | null
+          driver_id?: string | null
           freight_type?: string
           id?: string
+          job_status?: string
           origin?: string
           pickup_date?: string
           ref?: string
           request_type?: string
+          signature_path?: string | null
           status?: string
+          truck?: string | null
           user_id?: string
           weight_lbs?: number | null
           window_from?: string | null
@@ -166,7 +244,7 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "dispatcher" | "customer"
+      app_role: "dispatcher" | "customer" | "driver"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -294,7 +372,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["dispatcher", "customer"],
+      app_role: ["dispatcher", "customer", "driver"],
     },
   },
 } as const

@@ -8,6 +8,20 @@
       "when": 1795003715300,
       "tag": "0000_customer_accounts",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795005365023,
+      "tag": "0001_add_driver_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795005384316,
+      "tag": "0002_driver_view",
+      "breakpoints": true
     }
   ]
 }

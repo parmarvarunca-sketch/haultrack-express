@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
@@ -33,9 +33,17 @@ function Dispatch() {
     await supabase.from("load_requests").update({ status: "approved", approved_at: new Date().toISOString() }).eq("id", id);
     load();
   };
+  const { lang } = useI18n();
+  const assign = async (id: string, truck: string) => {
+    await supabase.from("load_requests").update({ driver_id: await currentUserId(), truck, job_status: "assigned" }).eq("id", id);
+    load();
+  };
   return (
     <AppShell>
-      <h1 className="font-display text-2xl font-bold">{t("queue")}</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="font-display text-2xl font-bold">{t("queue")}</h1>
+        {allowed && <Link to="/driver" className="rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">{lang === "fr" ? "Vue chauffeur" : "Driver view"}</Link>}
+      </div>
       {allowed === false && <p className="mt-4 text-sm text-muted-foreground">{t("notDispatcher")}</p>}
       <div className="mt-5 space-y-3">
         {allowed && reqs.length === 0 && <p className="text-sm text-muted-foreground">{t("noRequests")}</p>}
@@ -53,6 +61,10 @@ function Dispatch() {
                 <Check className="h-4 w-4" />{t("approve")}
               </button>
             )}
+            {r.status === "approved" && (r.driver_id
+              ? <p className="mt-2 text-xs font-semibold">{r.truck} · {r.job_status}</p>
+              : <div className="mt-3 grid grid-cols-2 gap-2">{["Truck 1", "Truck 2"].map((tr) => (
+                  <button key={tr} onClick={() => assign(r.id, tr)} className="rounded-lg border py-2 text-xs font-semibold">{lang === "fr" ? "M'assigner" : "Assign me"} · {tr}</button>))}</div>)}
           </div>
         ))}
       </div>
