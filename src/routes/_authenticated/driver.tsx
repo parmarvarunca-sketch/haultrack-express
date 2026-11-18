@@ -1,7 +1,7 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Navigation, Camera, CheckCircle2, Route as RouteIcon, ClipboardCheck, Receipt, Eraser } from "lucide-react";
-import { Brand, LangToggle, SignOutButton } from "@/components/AppShell";
+import { Brand, LangToggle, SignOutButton, ViewSwitch } from "@/components/AppShell";
 import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { currentUserId } from "@/lib/db";
@@ -65,7 +65,7 @@ function Driver() {
       <header className="sticky top-0 z-10 flex items-center justify-between bg-primary px-5 py-4 text-primary-foreground">
         <Brand />
         <div className="flex items-center gap-2">
-          <Link to="/dispatch" className="rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">{x.back}</Link>
+          <ViewSwitch />
           <LangToggle /><SignOutButton />
         </div>
       </header>

@@ -53,21 +53,34 @@ export function SignOutButton() {
 
 export function ViewSwitch() {
   const { lang } = useI18n();
-  const [ok, setOk] = useState(false);
+  const nav = useNavigate();
+  const [roles, setRoles] = useState({ dispatcher: false, driver: false });
   const path = useLocation({ select: (l) => l.pathname });
   useEffect(() => {
     supabase.auth.getUser().then(async ({ data }) => {
       if (!data.user) return;
-      const { data: r } = await supabase.rpc("has_role", { _user_id: data.user.id, _role: "dispatcher" });
-      setOk(!!r);
+      const id = data.user.id;
+      const [a, d] = await Promise.all([
+        supabase.rpc("has_role", { _user_id: id, _role: "dispatcher" }),
+        supabase.rpc("has_role", { _user_id: id, _role: "driver" }),
+      ]);
+      setRoles({ dispatcher: !!a.data, driver: !!d.data });
     });
   }, []);
-  if (!ok) return null;
-  const onDispatch = path.startsWith("/dispatch");
-  const label = onDispatch ? (lang === "fr" ? "Client" : "Customer") : (lang === "fr" ? "Employé" : "Employee");
+  if (!roles.dispatcher && !roles.driver) return null;
+  const fr = lang === "fr";
+  const opts = [
+    { to: "/", label: fr ? "Client" : "Customer", show: true },
+    { to: "/dispatch", label: "Admin", show: roles.dispatcher },
+    { to: "/driver", label: fr ? "Chauffeur" : "Driver", show: roles.driver || roles.dispatcher },
+  ].filter((o) => o.show);
+  const current = path.startsWith("/dispatch") ? "/dispatch" : path.startsWith("/driver") ? "/driver" : "/";
   return (
-    <Link to={onDispatch ? "/" : "/dispatch"}
-      className="rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">{label}</Link>
+    <select aria-label={fr ? "Changer de profil" : "Switch profile"} value={current}
+      onChange={(e) => nav({ to: e.target.value as "/" | "/dispatch" | "/driver" })}
+      className="rounded-full bg-accent px-2 py-1 text-xs font-semibold text-accent-foreground">
+      {opts.map((o) => <option key={o.to} value={o.to}>{o.label}</option>)}
+    </select>
   );
 }
 

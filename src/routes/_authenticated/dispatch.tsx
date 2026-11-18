@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
@@ -42,7 +42,6 @@ function Dispatch() {
     <AppShell>
       <div className="flex items-center justify-between">
         <h1 className="font-display text-2xl font-bold">{t("queue")}</h1>
-        {allowed && <Link to="/driver" className="rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">{lang === "fr" ? "Vue chauffeur" : "Driver view"}</Link>}
       </div>
       {allowed === false && <p className="mt-4 text-sm text-muted-foreground">{t("notDispatcher")}</p>}
       <div className="mt-5 space-y-3">
