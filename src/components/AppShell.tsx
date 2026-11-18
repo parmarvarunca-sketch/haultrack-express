@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Home, PackagePlus, FileText, User, Truck, LogOut } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { useLocation } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useI18n, type Key } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
@@ -50,13 +51,33 @@ export function SignOutButton() {
   );
 }
 
+export function ViewSwitch() {
+  const { lang } = useI18n();
+  const [ok, setOk] = useState(false);
+  const path = useLocation({ select: (l) => l.pathname });
+  useEffect(() => {
+    supabase.auth.getUser().then(async ({ data }) => {
+      if (!data.user) return;
+      const { data: r } = await supabase.rpc("has_role", { _user_id: data.user.id, _role: "dispatcher" });
+      setOk(!!r);
+    });
+  }, []);
+  if (!ok) return null;
+  const onDispatch = path.startsWith("/dispatch");
+  const label = onDispatch ? (lang === "fr" ? "Client" : "Customer") : (lang === "fr" ? "Employé" : "Employee");
+  return (
+    <Link to={onDispatch ? "/" : "/dispatch"}
+      className="rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">{label}</Link>
+  );
+}
+
 export function AppShell({ children, nav = true }: { children: ReactNode; nav?: boolean }) {
   const { t } = useI18n();
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col bg-background">
       <header className="sticky top-0 z-10 flex items-center justify-between bg-primary px-5 py-4 text-primary-foreground">
         <Brand />
-        <div className="flex items-center gap-2"><LangToggle /><SignOutButton /></div>
+        <div className="flex items-center gap-2"><ViewSwitch /><LangToggle /><SignOutButton /></div>
       </header>
       <main className={`flex-1 px-5 pt-5 ${nav ? "pb-28" : "pb-10"}`}>{children}</main>
       {nav && (
