@@ -6,7 +6,7 @@ import { LiveMap, Milestones } from "@/components/Tracking";
 import { useI18n } from "@/lib/i18n";
 import { shipments } from "@/lib/data";
 
-export const Route = createFileRoute("/shipment/$id")({
+export const Route = createFileRoute("/_authenticated/shipment/$id")({
   loader: ({ params }) => {
     const s = shipments.find((x) => x.id === params.id);
     if (!s) throw notFound();

@@ -9,161 +9,183 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AccountRouteImport } from './routes/account'
-import { Route as BookRouteImport } from './routes/book'
-import { Route as DispatchRouteImport } from './routes/dispatch'
-import { Route as HistoryRouteImport } from './routes/history'
-import { Route as ShipmentIdRouteImport } from './routes/shipment.$id'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
+import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
+import { Route as AuthenticatedBookRouteImport } from './routes/_authenticated/book'
+import { Route as AuthenticatedDispatchRouteImport } from './routes/_authenticated/dispatch'
+import { Route as AuthenticatedHistoryRouteImport } from './routes/_authenticated/history'
 import { Route as TrackTokenRouteImport } from './routes/track.$token'
+import { Route as AuthenticatedShipmentIdRouteImport } from './routes/_authenticated/shipment.$id'
 
-const IndexRoute = IndexRouteImport.update({
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AccountRoute = AccountRouteImport.update({
+const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
   id: '/account',
   path: '/account',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const BookRoute = BookRouteImport.update({
+const AuthenticatedBookRoute = AuthenticatedBookRouteImport.update({
   id: '/book',
   path: '/book',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const DispatchRoute = DispatchRouteImport.update({
+const AuthenticatedDispatchRoute = AuthenticatedDispatchRouteImport.update({
   id: '/dispatch',
   path: '/dispatch',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const HistoryRoute = HistoryRouteImport.update({
+const AuthenticatedHistoryRoute = AuthenticatedHistoryRouteImport.update({
   id: '/history',
   path: '/history',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ShipmentIdRoute = ShipmentIdRouteImport.update({
-  id: '/shipment/$id',
-  path: '/shipment/$id',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const TrackTokenRoute = TrackTokenRouteImport.update({
   id: '/track/$token',
   path: '/track/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedShipmentIdRoute = AuthenticatedShipmentIdRouteImport.update({
+  id: '/shipment/$id',
+  path: '/shipment/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/account': typeof AccountRoute
-  '/book': typeof BookRoute
-  '/dispatch': typeof DispatchRoute
-  '/history': typeof HistoryRoute
-  '/shipment/$id': typeof ShipmentIdRoute
+  '/': typeof AuthenticatedIndexRoute
+  '/auth': typeof AuthRoute
+  '/account': typeof AuthenticatedAccountRoute
+  '/book': typeof AuthenticatedBookRoute
+  '/dispatch': typeof AuthenticatedDispatchRoute
+  '/history': typeof AuthenticatedHistoryRoute
   '/track/$token': typeof TrackTokenRoute
+  '/shipment/$id': typeof AuthenticatedShipmentIdRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/account': typeof AccountRoute
-  '/book': typeof BookRoute
-  '/dispatch': typeof DispatchRoute
-  '/history': typeof HistoryRoute
-  '/shipment/$id': typeof ShipmentIdRoute
+  '/auth': typeof AuthRoute
+  '/account': typeof AuthenticatedAccountRoute
+  '/book': typeof AuthenticatedBookRoute
+  '/dispatch': typeof AuthenticatedDispatchRoute
+  '/history': typeof AuthenticatedHistoryRoute
   '/track/$token': typeof TrackTokenRoute
+  '/': typeof AuthenticatedIndexRoute
+  '/shipment/$id': typeof AuthenticatedShipmentIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/account': typeof AccountRoute
-  '/book': typeof BookRoute
-  '/dispatch': typeof DispatchRoute
-  '/history': typeof HistoryRoute
-  '/shipment/$id': typeof ShipmentIdRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/_authenticated/account': typeof AuthenticatedAccountRoute
+  '/_authenticated/book': typeof AuthenticatedBookRoute
+  '/_authenticated/dispatch': typeof AuthenticatedDispatchRoute
+  '/_authenticated/history': typeof AuthenticatedHistoryRoute
   '/track/$token': typeof TrackTokenRoute
+  '/_authenticated/': typeof AuthenticatedIndexRoute
+  '/_authenticated/shipment/$id': typeof AuthenticatedShipmentIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/auth'
     | '/account'
     | '/book'
     | '/dispatch'
     | '/history'
-    | '/shipment/$id'
     | '/track/$token'
+    | '/shipment/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/'
+    | '/auth'
     | '/account'
     | '/book'
     | '/dispatch'
     | '/history'
-    | '/shipment/$id'
     | '/track/$token'
+    | '/'
+    | '/shipment/$id'
   id:
     | '__root__'
-    | '/'
-    | '/account'
-    | '/book'
-    | '/dispatch'
-    | '/history'
-    | '/shipment/$id'
+    | '/_authenticated'
+    | '/auth'
+    | '/_authenticated/account'
+    | '/_authenticated/book'
+    | '/_authenticated/dispatch'
+    | '/_authenticated/history'
     | '/track/$token'
+    | '/_authenticated/'
+    | '/_authenticated/shipment/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  AccountRoute: typeof AccountRoute
-  BookRoute: typeof BookRoute
-  DispatchRoute: typeof DispatchRoute
-  HistoryRoute: typeof HistoryRoute
-  ShipmentIdRoute: typeof ShipmentIdRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
   TrackTokenRoute: typeof TrackTokenRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/': {
+      id: '/_authenticated/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/account': {
-      id: '/account'
+    '/_authenticated/account': {
+      id: '/_authenticated/account'
       path: '/account'
       fullPath: '/account'
-      preLoaderRoute: typeof AccountRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedAccountRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/book': {
-      id: '/book'
+    '/_authenticated/book': {
+      id: '/_authenticated/book'
       path: '/book'
       fullPath: '/book'
-      preLoaderRoute: typeof BookRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedBookRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/dispatch': {
-      id: '/dispatch'
+    '/_authenticated/dispatch': {
+      id: '/_authenticated/dispatch'
       path: '/dispatch'
       fullPath: '/dispatch'
-      preLoaderRoute: typeof DispatchRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedDispatchRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/history': {
-      id: '/history'
+    '/_authenticated/history': {
+      id: '/_authenticated/history'
       path: '/history'
       fullPath: '/history'
-      preLoaderRoute: typeof HistoryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/shipment/$id': {
-      id: '/shipment/$id'
-      path: '/shipment/$id'
-      fullPath: '/shipment/$id'
-      preLoaderRoute: typeof ShipmentIdRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedHistoryRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/track/$token': {
       id: '/track/$token'
@@ -172,16 +194,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrackTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/shipment/$id': {
+      id: '/_authenticated/shipment/$id'
+      path: '/shipment/$id'
+      fullPath: '/shipment/$id'
+      preLoaderRoute: typeof AuthenticatedShipmentIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
+  AuthenticatedBookRoute: typeof AuthenticatedBookRoute
+  AuthenticatedDispatchRoute: typeof AuthenticatedDispatchRoute
+  AuthenticatedHistoryRoute: typeof AuthenticatedHistoryRoute
+  AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
+  AuthenticatedShipmentIdRoute: typeof AuthenticatedShipmentIdRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAccountRoute: AuthenticatedAccountRoute,
+  AuthenticatedBookRoute: AuthenticatedBookRoute,
+  AuthenticatedDispatchRoute: AuthenticatedDispatchRoute,
+  AuthenticatedHistoryRoute: AuthenticatedHistoryRoute,
+  AuthenticatedIndexRoute: AuthenticatedIndexRoute,
+  AuthenticatedShipmentIdRoute: AuthenticatedShipmentIdRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  AccountRoute: AccountRoute,
-  BookRoute: BookRoute,
-  DispatchRoute: DispatchRoute,
-  HistoryRoute: HistoryRoute,
-  ShipmentIdRoute: ShipmentIdRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
   TrackTokenRoute: TrackTokenRoute,
 }
 export const routeTree = rootRouteImport

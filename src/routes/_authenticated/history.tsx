@@ -5,7 +5,7 @@ import { useI18n } from "@/lib/i18n";
 import { pastShipments } from "@/lib/data";
 import { makeDocPdf, downloadBlob } from "@/lib/pdf";
 
-export const Route = createFileRoute("/history")({
+export const Route = createFileRoute("/_authenticated/history")({
   head: () => ({ meta: [
     { title: "POD & Invoice Vault – 94086063 Québec Inc." },
     { name: "description", content: "Download signed POD, BOL and invoices for past deliveries." },

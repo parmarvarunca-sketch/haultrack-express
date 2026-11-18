@@ -4,7 +4,7 @@ import { AppShell } from "@/components/AppShell";
 import { useI18n } from "@/lib/i18n";
 import { shipments, scheduledPickups, MILESTONES, fmtEta } from "@/lib/data";
 
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute("/_authenticated/")({
   head: () => ({ meta: [
     { title: "Dashboard – 94086063 Québec Inc. Transport" },
     { name: "description", content: "Track active shipments and scheduled pickups." },

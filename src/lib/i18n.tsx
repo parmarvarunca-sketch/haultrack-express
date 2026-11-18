@@ -1,7 +1,13 @@
+import { supabase } from "@/integrations/supabase/client";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 export type Lang = "en" | "fr";
 const en = {
+  signIn: "Sign in", createAccount: "Create account", authSub: "Customer portal for bookings, tracking and documents.",
+  withGoogle: "Continue with Google", withLovable: "Continue with Lovable", or: "or", password: "Password (8+ characters)",
+  company: "Company name", contactName: "Contact name", noAccount: "New customer? Create an account", haveAccount: "Already have an account? Sign in",
+  checkEmail: "Check your email to confirm your account.", authInvalid: "Enter a valid email and a password of at least 8 characters.",
+  signOut: "Sign out", profile: "Company profile", phoneNum: "Phone", saved: "Saved!", notDispatcher: "Only dispatchers can see this page.",
   home: "Home", book: "Book", history: "History", account: "Account", dispatch: "Dispatch",
   hello: "Good morning", active: "Active shipments", scheduled: "Scheduled pickups",
   newLoad: "Request a new load", getQuote: "Get a quote", eta: "ETA", live: "Live",
@@ -26,6 +32,11 @@ const en = {
 } as const;
 export type Key = keyof typeof en;
 const fr: Record<Key, string> = {
+  signIn: "Se connecter", createAccount: "Créer un compte", authSub: "Portail client pour réservations, suivi et documents.",
+  withGoogle: "Continuer avec Google", withLovable: "Continuer avec Lovable", or: "ou", password: "Mot de passe (8 caractères et +)",
+  company: "Nom de l'entreprise", contactName: "Personne-ressource", noAccount: "Nouveau client? Créer un compte", haveAccount: "Déjà un compte? Se connecter",
+  checkEmail: "Vérifiez vos courriels pour confirmer votre compte.", authInvalid: "Entrez un courriel valide et un mot de passe d'au moins 8 caractères.",
+  signOut: "Se déconnecter", profile: "Profil de l'entreprise", phoneNum: "Téléphone", saved: "Enregistré!", notDispatcher: "Seuls les répartiteurs peuvent voir cette page.",
   home: "Accueil", book: "Réserver", history: "Documents", account: "Compte", dispatch: "Répartition",
   hello: "Bonjour", active: "Expéditions actives", scheduled: "Cueillettes prévues",
   newLoad: "Demander un chargement", getQuote: "Obtenir un prix", eta: "Arrivée", live: "En direct",
@@ -59,8 +70,20 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const s = localStorage.getItem("lang");
     if (s === "fr" || s === "en") setLangState(s);
+    const load = async () => {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) return;
+      const { data } = await supabase.from("profiles").select("language").eq("id", u.user.id).maybeSingle();
+      if (data?.language === "fr" || data?.language === "en") { setLangState(data.language); localStorage.setItem("lang", data.language); }
+    };
+    load();
+    const { data: sub } = supabase.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN") load(); });
+    return () => sub.subscription.unsubscribe();
   }, []);
-  const setLang = (l: Lang) => { setLangState(l); localStorage.setItem("lang", l); };
+  const setLang = (l: Lang) => {
+    setLangState(l); localStorage.setItem("lang", l);
+    supabase.auth.getUser().then(({ data }) => { if (data.user) supabase.from("profiles").update({ language: l }).eq("id", data.user.id).then(() => {}); });
+  };
   return <Ctx.Provider value={{ lang, setLang, t: (k) => dict[lang][k] }}>{children}</Ctx.Provider>;
 }
 export const useI18n = () => useContext(Ctx);

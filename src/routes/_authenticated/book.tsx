@@ -3,9 +3,12 @@ import { useEffect, useState } from "react";
 import { z } from "zod";
 import { AppShell } from "@/components/AppShell";
 import { useI18n } from "@/lib/i18n";
-import { store, type Facility } from "@/lib/data";
+import { supabase } from "@/integrations/supabase/client";
+import { currentUserId } from "@/lib/db";
 
-export const Route = createFileRoute("/book")({
+type Facility = { name: string; address: string; dock_hours: string | null; gate_code: string | null; forklift: boolean };
+
+export const Route = createFileRoute("/_authenticated/book")({
   head: () => ({ meta: [
     { title: "Book a Load – 94086063 Québec Inc." },
     { name: "description", content: "Request a pickup, delivery or freight quote." },
@@ -30,11 +33,11 @@ function Book() {
   const [fac, setFac] = useState<Facility[]>([]);
   const [origin, setOrigin] = useState("");
   const [notes, setNotes] = useState("");
-  useEffect(() => setFac(store.facilities()), []);
+  useEffect(() => { supabase.from("facilities").select("name,address,dock_hours,gate_code,forklift").order("created_at").then(({ data }) => setFac(data ?? [])); }, []);
   const pick = (name: string) => {
     const f = fac.find((x) => x.name === name); if (!f) return;
     setOrigin(f.address);
-    setNotes(`${f.name} · ${t("dockHours")}: ${f.hours} · ${t("gateCode")}: ${f.gate} · ${t("forklift")}: ${f.forklift ? t("yes") : t("no")}`);
+    setNotes(`${f.name} · ${t("dockHours")}: ${f.dock_hours ?? "—"} · ${t("gateCode")}: ${f.gate_code ?? "—"} · ${t("forklift")}: ${f.forklift ? t("yes") : t("no")}`);
   };
   return (
     <AppShell>
@@ -43,13 +46,17 @@ function Book() {
       {sent ? (
         <div className="mt-6 rounded-xl bg-accent/20 p-5 font-semibold">{t("sent")}</div>
       ) : (
-      <form className="mt-5 space-y-4" onSubmit={(e) => {
+      <form className="mt-5 space-y-4" onSubmit={async (e) => {
         e.preventDefault();
         const r = schema.safeParse(Object.fromEntries(new FormData(e.currentTarget)));
         setErr(!r.success); if (!r.success) return;
         const d = r.data;
-        store.setRequests([{ id: `RQ-${Date.now().toString().slice(-5)}`, type, origin: d.origin, destination: d.destination, date: d.date,
-          window: `${d.from}–${d.to}`, freight: d.freight, weight: d.weight, notes: d.notes, status: "pending" }, ...store.requests()]);
+        const { error } = await supabase.from("load_requests").insert({
+          user_id: await currentUserId(), request_type: type, origin: d.origin, destination: d.destination, pickup_date: d.date,
+          window_from: d.from || null, window_to: d.to || null, freight_type: d.freight,
+          weight_lbs: d.weight ? Number(d.weight) : null, dock_notes: d.notes || null,
+        });
+        if (error) { setErr(true); return; }
         setSent(true);
       }}>
         <div className="grid grid-cols-2 gap-2 rounded-xl bg-muted p-1">
