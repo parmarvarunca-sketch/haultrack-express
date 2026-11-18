@@ -1,23 +1,52 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { MapPin, Calendar, ArrowRight } from "lucide-react";
+import { AppShell } from "@/components/AppShell";
+import { useI18n } from "@/lib/i18n";
+import { activeShipments, scheduledPickups } from "@/lib/data";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({ meta: [
+    { title: "Dashboard – 94086063 Québec Inc. Transport" },
+    { name: "description", content: "Track active shipments and scheduled pickups." },
+    { property: "og:title", content: "Dashboard – 94086063 Québec Inc. Transport" },
+    { property: "og:description", content: "Track active shipments and scheduled pickups." },
+  ] }),
+  component: Dashboard,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function Dashboard() {
+  const { t } = useI18n();
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <AppShell>
+      <h1 className="font-display text-2xl font-bold">{t("hello")} 👋</h1>
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        <Link to="/book" className="rounded-xl bg-accent p-4 font-semibold text-accent-foreground shadow-card">{t("newLoad")}</Link>
+        <Link to="/book" className="rounded-xl border bg-card p-4 font-semibold shadow-card">{t("getQuote")}</Link>
+      </div>
+      <h2 className="mt-7 mb-3 font-display text-lg font-bold">{t("active")}</h2>
+      <div className="space-y-3">
+        {activeShipments.map((s) => (
+          <div key={s.id} className="rounded-xl border bg-card p-4 shadow-card">
+            <div className="flex justify-between text-xs">
+              <span className="font-mono font-semibold">{s.id}</span>
+              <span className="rounded-full bg-accent/20 px-2 py-0.5 font-semibold text-accent-foreground">{t("inTransit")}</span>
+            </div>
+            <p className="mt-2 flex items-center gap-2 font-semibold">{s.from} <ArrowRight className="h-4 w-4" /> {s.to}</p>
+            <div className="mt-3 h-2 rounded-full bg-muted"><div className="h-2 rounded-full bg-accent" style={{ width: `${s.progress}%` }} /></div>
+            <p className="mt-2 text-xs text-muted-foreground">{t("eta")}: {s.eta}</p>
+          </div>
+        ))}
+      </div>
+      <h2 className="mt-7 mb-3 font-display text-lg font-bold">{t("scheduled")}</h2>
+      <div className="space-y-2">
+        {scheduledPickups.map((p) => (
+          <div key={p.id} className="flex items-center gap-3 rounded-xl border bg-card p-3">
+            <MapPin className="h-5 w-5 text-primary" />
+            <div className="flex-1"><p className="text-sm font-semibold">{p.place}</p><p className="font-mono text-xs text-muted-foreground">{p.id}</p></div>
+            <span className="flex items-center gap-1 text-xs text-muted-foreground"><Calendar className="h-3 w-3" />{p.date}</span>
+          </div>
+        ))}
+      </div>
+    </AppShell>
   );
 }
