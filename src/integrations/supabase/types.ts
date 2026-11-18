@@ -109,6 +109,7 @@ export type Database = {
       }
       load_requests: {
         Row: {
+          amount: number | null
           approved_at: string | null
           bol_path: string | null
           created_at: string
@@ -118,6 +119,7 @@ export type Database = {
           driver_id: string | null
           freight_type: string
           id: string
+          invoiced_at: string | null
           job_status: string
           origin: string
           pickup_date: string
@@ -132,6 +134,7 @@ export type Database = {
           window_to: string | null
         }
         Insert: {
+          amount?: number | null
           approved_at?: string | null
           bol_path?: string | null
           created_at?: string
@@ -141,6 +144,7 @@ export type Database = {
           driver_id?: string | null
           freight_type: string
           id?: string
+          invoiced_at?: string | null
           job_status?: string
           origin: string
           pickup_date: string
@@ -155,6 +159,7 @@ export type Database = {
           window_to?: string | null
         }
         Update: {
+          amount?: number | null
           approved_at?: string | null
           bol_path?: string | null
           created_at?: string
@@ -164,6 +169,7 @@ export type Database = {
           driver_id?: string | null
           freight_type?: string
           id?: string
+          invoiced_at?: string | null
           job_status?: string
           origin?: string
           pickup_date?: string
@@ -212,6 +218,33 @@ export type Database = {
         }
         Relationships: []
       }
+      trucks: {
+        Row: {
+          last_maintenance: string | null
+          name: string
+          notes: string | null
+          plate: string | null
+          saaq_expiry: string | null
+          updated_at: string
+        }
+        Insert: {
+          last_maintenance?: string | null
+          name: string
+          notes?: string | null
+          plate?: string | null
+          saaq_expiry?: string | null
+          updated_at?: string
+        }
+        Update: {
+          last_maintenance?: string | null
+          name?: string
+          notes?: string | null
+          plate?: string | null
+          saaq_expiry?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
@@ -241,6 +274,13 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      list_drivers: {
+        Args: never
+        Returns: {
+          id: string
+          name: string
+        }[]
       }
     }
     Enums: {
