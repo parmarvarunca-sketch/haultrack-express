@@ -1,7 +1,9 @@
-import { Link } from "@tanstack/react-router";
-import { Home, PackagePlus, FileText, User, Truck } from "lucide-react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { Home, PackagePlus, FileText, User, Truck, LogOut } from "lucide-react";
 import type { ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useI18n, type Key } from "@/lib/i18n";
+import { supabase } from "@/integrations/supabase/client";
 
 const tabs: { to: "/" | "/book" | "/history" | "/account"; icon: typeof Home; label: Key }[] = [
   { to: "/", icon: Home, label: "home" },
@@ -30,12 +32,31 @@ export function LangToggle() {
   );
 }
 
+export function SignOutButton() {
+  const { t } = useI18n();
+  const nav = useNavigate();
+  const qc = useQueryClient();
+  const signOut = async () => {
+    await qc.cancelQueries();
+    qc.clear();
+    await supabase.auth.signOut();
+    nav({ to: "/auth", replace: true });
+  };
+  return (
+    <button onClick={signOut} aria-label={t("signOut")} title={t("signOut")}
+      className="rounded-full border border-primary-foreground/30 p-2">
+      <LogOut className="h-4 w-4" />
+    </button>
+  );
+}
+
 export function AppShell({ children, nav = true }: { children: ReactNode; nav?: boolean }) {
   const { t } = useI18n();
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col bg-background">
       <header className="sticky top-0 z-10 flex items-center justify-between bg-primary px-5 py-4 text-primary-foreground">
-        <Brand /><LangToggle />
+        <Brand />
+        <div className="flex items-center gap-2"><LangToggle /><SignOutButton /></div>
       </header>
       <main className={`flex-1 px-5 pt-5 ${nav ? "pb-28" : "pb-10"}`}>{children}</main>
       {nav && (
