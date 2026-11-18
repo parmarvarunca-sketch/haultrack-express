@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Customer screens live under `src/routes/_authenticated/` (client-only gate redirecting to `/auth`); `/track/$token` stays public. Why: tracking links must work without login.
+- Dispatcher access is the `dispatcher` row in `public.user_roles`, checked via `has_role`; never from client storage. Why: prevents privilege escalation.
