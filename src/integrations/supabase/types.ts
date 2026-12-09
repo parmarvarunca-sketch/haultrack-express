@@ -25,6 +25,7 @@ export type Database = {
           photo_path: string | null
           truck: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           defect_level?: string | null
@@ -56,6 +57,7 @@ export type Database = {
           photo_path: string
           truck: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           driver_id: string
@@ -85,6 +87,7 @@ export type Database = {
           name: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           address: string
           created_at?: string
@@ -133,6 +136,7 @@ export type Database = {
           window_from: string | null
           window_to: string | null
         }
+        ComputedFields: never
         Insert: {
           amount?: number | null
           approved_at?: string | null
@@ -187,7 +191,7 @@ export type Database = {
       }
       profiles: {
         Row: {
-          alert_prefs: Json
+          alert_prefs: NonNullable<Json>
           company_name: string | null
           contact_name: string | null
           created_at: string
@@ -196,8 +200,9 @@ export type Database = {
           phone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          alert_prefs?: Json
+          alert_prefs?: NonNullable<Json>
           company_name?: string | null
           contact_name?: string | null
           created_at?: string
@@ -207,7 +212,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          alert_prefs?: Json
+          alert_prefs?: NonNullable<Json>
           company_name?: string | null
           contact_name?: string | null
           created_at?: string
@@ -227,6 +232,7 @@ export type Database = {
           saaq_expiry: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           last_maintenance?: string | null
           name: string
@@ -251,6 +257,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -276,7 +283,7 @@ export type Database = {
         Returns: boolean
       }
       list_drivers: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           id: string
           name: string
