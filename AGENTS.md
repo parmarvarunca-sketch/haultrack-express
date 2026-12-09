@@ -31,3 +31,4 @@ use the editor.
 
 - Customer screens live under `src/routes/_authenticated/` (client-only gate redirecting to `/auth`); `/track/$token` stays public. Why: tracking links must work without login.
 - Dispatcher access is the `dispatcher` row in `public.user_roles`, checked via `has_role`; never from client storage. Why: prevents privilege escalation.
+- Password set/change goes through the `setOwnPassword` server function (admin update for the caller only), not `supabase.auth.updateUser`. Why: client-side password updates return 500 on this backend, and Google-only users have no current password.

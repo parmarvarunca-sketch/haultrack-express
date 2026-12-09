@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Warehouse, Plus, Clock, KeyRound, Forklift, Trash2, LogOut } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { SetPassword } from "@/components/SetPassword";
 import { useI18n, type Key } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { currentUserId } from "@/lib/db";
@@ -65,6 +66,10 @@ function Account() {
           <button className="w-full rounded-lg bg-primary py-2 text-sm font-semibold text-primary-foreground">{savedMsg ? t("saved") : t("save")}</button>
         </form>
       )}
+
+      <h2 className="mt-7 font-display text-lg font-bold">{lang === "fr" ? "Connexion par mot de passe" : "Password login"}</h2>
+      <p className="text-xs text-muted-foreground">{lang === "fr" ? "Créez un mot de passe pour vous connecter avec votre courriel, sans Google." : "Set a password to sign in with your email directly, without Google."}</p>
+      <SetPassword />
 
       <h2 className="mt-7 font-display text-lg font-bold">{t("facilities")}</h2>
       <div className="mt-3 space-y-2">
