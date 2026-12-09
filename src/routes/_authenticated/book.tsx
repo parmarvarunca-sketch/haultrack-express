@@ -5,6 +5,7 @@ import { AppShell } from "@/components/AppShell";
 import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { currentUserId } from "@/lib/db";
+import { estimatePrice, routeKm } from "@/lib/pricing";
 
 type Facility = { name: string; address: string; dock_hours: string | null; gate_code: string | null; forklift: boolean };
 
@@ -33,6 +34,20 @@ function Book() {
   const [fac, setFac] = useState<Facility[]>([]);
   const [origin, setOrigin] = useState("");
   const [notes, setNotes] = useState("");
+  const [dest, setDest] = useState("");
+  const [freight, setFreight] = useState("dry");
+  const [km, setKm] = useState<number | null>(null);
+  const [calc, setCalc] = useState<"idle" | "busy" | "fail">("idle");
+  useEffect(() => {
+    if (origin.trim().length < 3 || dest.trim().length < 3) { setKm(null); setCalc("idle"); return; }
+    let live = true; setCalc("busy");
+    const id = setTimeout(() => {
+      routeKm(origin, dest).then((d) => { if (!live) return; setKm(d); setCalc(d == null ? "fail" : "idle"); })
+        .catch(() => { if (live) { setKm(null); setCalc("fail"); } });
+    }, 800);
+    return () => { live = false; clearTimeout(id); };
+  }, [origin, dest]);
+  const price = km != null ? estimatePrice(km, freight) : null;
   useEffect(() => { supabase.from("facilities").select("name,address,dock_hours,gate_code,forklift").order("created_at").then(({ data }) => setFac(data ?? [])); }, []);
   const pick = (name: string) => {
     const f = fac.find((x) => x.name === name); if (!f) return;
@@ -55,6 +70,7 @@ function Book() {
           user_id: await currentUserId(), request_type: type, origin: d.origin, destination: d.destination, pickup_date: d.date,
           window_from: d.from || null, window_to: d.to || null, freight_type: d.freight,
           weight_lbs: d.weight ? Number(d.weight) : null, dock_notes: d.notes || null,
+          estimate: price, distance_km: km,
         });
         if (error) { setErr(true); return; }
         setSent(true);
@@ -73,7 +89,7 @@ function Book() {
           </label>
         )}
         <label className="block text-sm font-medium">{t("origin")} *<input name="origin" value={origin} onChange={(e) => setOrigin(e.target.value)} className={input} /></label>
-        <label className="block text-sm font-medium">{t("destination")} *<input name="destination" className={input} /></label>
+        <label className="block text-sm font-medium">{t("destination")} *<input name="destination" value={dest} onChange={(e) => setDest(e.target.value)} className={input} /></label>
         <label className="block text-sm font-medium">{t("date")} *<input name="date" type="date" className={input} /></label>
         <div className="grid grid-cols-2 gap-3">
           <label className="block text-sm font-medium">{t("windowFrom")}<input name="from" type="time" className={input} /></label>
@@ -81,11 +97,20 @@ function Book() {
         </div>
         <div className="grid grid-cols-2 gap-3">
           <label className="block text-sm font-medium">{t("freightType")} *
-            <select name="freight" className={input}>{(["dry", "reefer", "flatbed", "ltl"] as const).map((k) => <option key={k} value={k}>{t(k)}</option>)}</select>
+            <select name="freight" value={freight} onChange={(e) => setFreight(e.target.value)} className={input}>{(["dry", "reefer", "flatbed", "ltl"] as const).map((k) => <option key={k} value={k}>{t(k)}</option>)}</select>
           </label>
           <label className="block text-sm font-medium">{t("weight")}<input name="weight" type="number" className={input} /></label>
         </div>
         <label className="block text-sm font-medium">{t("dockNotes")}<textarea name="notes" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} rows={3} className={input} /></label>
+        <div className="rounded-xl border-2 border-primary/30 bg-primary/5 p-4" aria-live="polite">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("estimate")}</p>
+          {calc === "busy" ? <p className="mt-1 text-lg font-semibold">{t("estimating")}</p>
+            : price != null ? <>
+              <p className="mt-1 font-display text-3xl font-bold text-primary">${price.toLocaleString()} <span className="text-sm font-medium text-muted-foreground">CAD</span></p>
+              <p className="text-xs text-muted-foreground">{km} km · {t("estimateNote")}</p>
+            </>
+            : <p className="mt-1 text-sm text-muted-foreground">{calc === "fail" ? t("estimateFail") : t("estimateHint")}</p>}
+        </div>
         {err && <p className="text-sm text-destructive">{t("required")}</p>}
         <button className="w-full rounded-xl bg-primary py-3.5 font-semibold text-primary-foreground">{t("submit")}</button>
       </form>)}

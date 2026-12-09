@@ -118,8 +118,10 @@ export type Database = {
           created_at: string
           delivered_at: string | null
           destination: string
+          distance_km: number | null
           dock_notes: string | null
           driver_id: string | null
+          estimate: number | null
           freight_type: string
           id: string
           invoiced_at: string | null
@@ -144,8 +146,10 @@ export type Database = {
           created_at?: string
           delivered_at?: string | null
           destination: string
+          distance_km?: number | null
           dock_notes?: string | null
           driver_id?: string | null
+          estimate?: number | null
           freight_type: string
           id?: string
           invoiced_at?: string | null
@@ -169,8 +173,10 @@ export type Database = {
           created_at?: string
           delivered_at?: string | null
           destination?: string
+          distance_km?: number | null
           dock_notes?: string | null
           driver_id?: string | null
+          estimate?: number | null
           freight_type?: string
           id?: string
           invoiced_at?: string | null

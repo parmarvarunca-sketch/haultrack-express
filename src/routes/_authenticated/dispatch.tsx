@@ -105,6 +105,7 @@ function Board({ loads, drivers, reload }: { loads: Load[]; drivers: { id: strin
               </div>
               <p className="mt-1 text-sm font-semibold">{l.origin} → {l.destination}</p>
               <p className="text-xs text-muted-foreground">{l.freight_type}{l.weight_lbs ? ` · ${l.weight_lbs} lb` : ""}{l.dock_notes ? ` · ${l.dock_notes}` : ""}</p>
+              {l.estimate != null && <p className="mt-1 text-sm font-semibold text-primary">{t("estimate")}: ${Number(l.estimate).toLocaleString()}{l.distance_km ? ` · ${l.distance_km} km` : ""}</p>}
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <select value={pick[l.id] ?? defaultDriver} onChange={(e) => setPick({ ...pick, [l.id]: e.target.value })}
                   aria-label={t("driver")} className="rounded-lg border bg-background px-2 py-2 text-sm">
@@ -155,7 +156,7 @@ function Billing({ loads, reload }: { loads: Load[]; reload: () => void }) {
   const active = assigned.filter((l) => l.job_status !== "delivered");
   const done = assigned.filter((l) => l.job_status === "delivered");
   const invoice = async (l: Load) => {
-    const amount = Number(amt[l.id] ?? l.amount ?? 0);
+    const amount = Number(amt[l.id] ?? l.amount ?? l.estimate ?? 0);
     if (!amount) return alert(fr ? "Entrez le montant." : "Enter the amount.");
     const blob = await makeDocPdf({
       id: l.ref, from: l.origin, to: l.destination, date: (l.delivered_at ?? l.pickup_date).slice(0, 10), amount, signedBy: "",
@@ -178,7 +179,7 @@ function Billing({ loads, reload }: { loads: Load[]; reload: () => void }) {
           </div>
         )}
         <div className="mt-3 flex gap-2">
-          <input inputMode="decimal" placeholder={fr ? "Montant $" : "Amount $"} defaultValue={l.amount ?? ""}
+          <input inputMode="decimal" placeholder={fr ? "Montant $" : "Amount $"} defaultValue={l.amount ?? l.estimate ?? ""}
             onChange={(e) => setAmt({ ...amt, [l.id]: e.target.value })} className="w-28 rounded-lg border bg-background px-2 py-2 text-sm" />
           <button disabled={!hasPod} onClick={() => invoice(l)}
             className={`flex flex-1 items-center justify-center gap-1 rounded-lg py-2 text-sm font-semibold ${hasPod ? "bg-success text-primary-foreground" : "bg-muted text-muted-foreground"}`}>

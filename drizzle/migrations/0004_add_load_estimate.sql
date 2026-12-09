@@ -1,0 +1,1 @@
+ALTER TABLE public.load_requests ADD COLUMN estimate numeric, ADD COLUMN distance_km numeric;

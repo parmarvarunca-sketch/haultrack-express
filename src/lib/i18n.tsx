@@ -30,6 +30,7 @@ const en = {
   majorDelay: "Major delay (traffic, bridges)", completed: "Delivery completed", sms: "SMS", email: "Email",
   language: "Language", langNote: "Screens, alerts and PDFs use this language.",
   queue: "Dispatch queue", pending: "Pending", approved: "Approved", approve: "Approve", noRequests: "No requests yet.",
+  estimate: "Estimated price", estimateNote: "before GST/QST · final price confirmed by dispatch", estimating: "Calculating…", estimateHint: "Enter pickup and drop-off to see an estimate.", estimateFail: "Couldn't find one of the addresses — try adding the city.",
 } as const;
 export type Key = keyof typeof en;
 const fr: Record<Key, string> = {
@@ -60,6 +61,7 @@ const fr: Record<Key, string> = {
   majorDelay: "Retard majeur (trafic, ponts)", completed: "Livraison complétée", sms: "Texto", email: "Courriel",
   language: "Langue", langNote: "Les écrans, alertes et PDF utilisent cette langue.",
   queue: "File de répartition", pending: "En attente", approved: "Approuvé", approve: "Approuver", noRequests: "Aucune demande.",
+  estimate: "Prix estimé", estimateNote: "avant TPS/TVQ · prix final confirmé par la répartition", estimating: "Calcul…", estimateHint: "Entrez la cueillette et la livraison pour voir une estimation.", estimateFail: "Adresse introuvable — essayez d'ajouter la ville.",
 };
 const dict = { en, fr };
 

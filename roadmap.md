@@ -4,3 +4,4 @@
 - [ ] Driver app (GPS location, signature + BOL photo)
 - [ ] SMS/email alerts (texting service + verified email domain)
 - [ ] Real map
+- [x] Price estimate on load requests (confirmed rates)
