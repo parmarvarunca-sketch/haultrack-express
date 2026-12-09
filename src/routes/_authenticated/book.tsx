@@ -5,7 +5,7 @@ import { AppShell } from "@/components/AppShell";
 import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { currentUserId } from "@/lib/db";
-import { estimatePrice, routeKm } from "@/lib/pricing";
+import { AddressLookupError, estimatePrice, routeKm } from "@/lib/pricing";
 
 type Facility = { name: string; address: string; dock_hours: string | null; gate_code: string | null; forklift: boolean };
 
@@ -15,6 +15,8 @@ export const Route = createFileRoute("/_authenticated/book")({
     { name: "description", content: "Request a pickup, delivery or freight quote." },
     { property: "og:title", content: "Book a Load – 94086063 Québec Inc." },
     { property: "og:description", content: "Request a pickup, delivery or freight quote." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
   ] }),
   component: Book,
 });
@@ -37,13 +39,13 @@ function Book() {
   const [dest, setDest] = useState("");
   const [freight, setFreight] = useState("dry");
   const [km, setKm] = useState<number | null>(null);
-  const [calc, setCalc] = useState<"idle" | "busy" | "fail">("idle");
+  const [calc, setCalc] = useState<"idle" | "busy" | "fail" | "pickup" | "dropoff">("idle");
   useEffect(() => {
     if (origin.trim().length < 3 || dest.trim().length < 3) { setKm(null); setCalc("idle"); return; }
-    let live = true; setCalc("busy");
+    let live = true; setKm(null); setCalc("busy");
     const id = setTimeout(() => {
       routeKm(origin, dest).then((d) => { if (!live) return; setKm(d); setCalc(d == null ? "fail" : "idle"); })
-        .catch(() => { if (live) { setKm(null); setCalc("fail"); } });
+        .catch((error: unknown) => { if (live) { setKm(null); setCalc(error instanceof AddressLookupError ? error.field : "fail"); } });
     }, 800);
     return () => { live = false; clearTimeout(id); };
   }, [origin, dest]);
@@ -109,7 +111,7 @@ function Book() {
               <p className="mt-1 font-display text-3xl font-bold text-primary">${price.toLocaleString()} <span className="text-sm font-medium text-muted-foreground">CAD</span></p>
               <p className="text-xs text-muted-foreground">{km} km · {t("estimateNote")}</p>
             </>
-            : <p className="mt-1 text-sm text-muted-foreground">{calc === "fail" ? t("estimateFail") : t("estimateHint")}</p>}
+            : <p className="mt-1 text-sm text-muted-foreground">{calc === "pickup" ? t("estimatePickupFail") : calc === "dropoff" ? t("estimateDropoffFail") : calc === "fail" ? t("estimateFail") : t("estimateHint")}</p>}
         </div>
         {err && <p className="text-sm text-destructive">{t("required")}</p>}
         <button className="w-full rounded-xl bg-primary py-3.5 font-semibold text-primary-foreground">{t("submit")}</button>
